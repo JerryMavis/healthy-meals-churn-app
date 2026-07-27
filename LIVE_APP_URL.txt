@@ -1,0 +1,72 @@
+GEN BUS 895 - Assignment 2, Part 2, Q1
+Live Deployed Churn Prediction Application
+=============================================================
+
+LIVE APP URL:  <PASTE YOUR STREAMLIT URL HERE>
+
+Example format: https://healthy-meals-churn-app.streamlit.app
+
+
+ABOUT THE APPLICATION
+-------------------------------------------------------------
+Interactive churn prediction for Optima Life's 'Healthy Meals'
+subscription product. Users enter a customer's prior-year
+engagement, subscription and demographic details in the web UI
+and receive a predicted churn probability as output.
+
+Model      : XGBoost pipeline (300 trees, depth 6, lr 0.01)
+Training   : 130,543 customers up for renewal in 2023
+Features   : 21 numeric + 3 categorical
+Test AUC   : 0.7464  (logistic regression baseline: 0.7404)
+Hosted on  : Streamlit Community Cloud
+
+
+REPOSITORY
+-------------------------------------------------------------
+GitHub repo: <PASTE YOUR GITHUB REPO URL HERE>
+
+Contents:
+  app.py            Streamlit UI and prediction logic
+  requirements.txt  Pinned dependencies
+  churn_model.pkl   Trained scikit-learn / XGBoost pipeline
+
+
+DESIGN NOTES
+-------------------------------------------------------------
+1. Derived features are computed, not entered.
+   The four engagement-intensity ratios (avg length per session,
+   avg length per active day, avg sessions per active day, avg
+   sessions per active quarter) are calculated from the raw
+   inputs using the same DIV0NULL arithmetic as the Snowflake
+   feature query. Allowing users to type these directly would
+   permit internally impossible rows - for example zero sessions
+   alongside a nonzero average session length - which would
+   produce meaningless predictions.
+
+2. Probabilities are calibrated before display.
+   The model was trained with scale_pos_weight = 7.9185 to
+   counteract an 11.2% churn base rate. This leaves AUC unchanged
+   (a rank-based metric) but inflates raw predicted probabilities
+   roughly 2.5x. The app applies a closed-form prior correction,
+   dividing predicted odds by the training weight:
+
+       p_true = p / (p + (1 - p) * w)
+
+   Validated on the held-out test set, this reduces mean absolute
+   error between predicted and observed decile churn rates from
+   0.313 to 0.008.
+
+3. Dependencies are version-pinned.
+   requirements.txt pins scikit-learn==1.6.1, matching the version
+   Colab used for training. Unpickling the pipeline under a newer
+   release fails with:
+       AttributeError: Can't get attribute '_RemainderColsList'
+   Pinning is what makes the deployed artifact reproducible.
+
+
+PROTOTYPE
+-------------------------------------------------------------
+The Colab prototype that preceded deployment is submitted as
+08_colab_prototype_app.ipynb. It implements identical prediction
+logic using ipywidgets and was used to validate model behaviour
+across reference customer profiles before the Streamlit port.
