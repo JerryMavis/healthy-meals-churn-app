@@ -2,9 +2,7 @@ GEN BUS 895 - Assignment 2, Part 2, Q1
 Live Deployed Churn Prediction Application
 =============================================================
 
-LIVE APP URL:  <PASTE YOUR STREAMLIT URL HERE>
-
-Example format: https://healthy-meals-churn-app.streamlit.app
+LIVE APP URL:  https://healthy-meals-churn-app-edoappjuhkyyk3phrvch7m.streamlit.app/
 
 
 ABOUT THE APPLICATION
